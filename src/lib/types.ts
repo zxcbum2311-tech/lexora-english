@@ -57,9 +57,25 @@ export interface StudySession {
   studied_at: string;
 }
 
+export interface LearningPath {
+  id: string;
+  title: string;
+  subtitle: string;
+  author: string;
+  verified: boolean;
+  category: string;
+  level: string;
+  deckIds: string[];
+  accentHue: "teal" | "indigo" | "amber";
+}
+
 export type AppView =
   | { name: "home" }
+  | { name: "courses" }
+  | { name: "path"; pathId: string }
+  | { name: "created" }
   | { name: "decks" }
   | { name: "deck"; deckId: string }
   | { name: "study"; deckId: string; mode: StudyMode }
-  | { name: "progress" };
+  | { name: "progress" }
+  | { name: "leaderboard" };

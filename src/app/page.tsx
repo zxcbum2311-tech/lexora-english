@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { AuthModal } from "@/components/AuthModal";
 import { CreateDeckModal } from "@/components/CreateDeckModal";
+import { DictionaryModal } from "@/components/DictionaryModal";
 import { DashboardView } from "@/components/DashboardView";
 import { DeckDetailView } from "@/components/DeckDetailView";
 import { FlashcardSession } from "@/components/FlashcardSession";
@@ -19,12 +20,21 @@ export default function HomePage() {
   const [view, setView] = useState<AppView>({ name: "home" });
   const [authOpen, setAuthOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [dictOpen, setDictOpen] = useState(false);
 
   const renderContent = () => {
-    if (view.name === "home" || view.name === "decks") {
+    if (
+      view.name === "home" ||
+      view.name === "courses" ||
+      view.name === "path" ||
+      view.name === "created" ||
+      view.name === "decks" ||
+      view.name === "leaderboard"
+    ) {
       return (
         <DashboardView
           mode={view.name}
+          pathId={view.name === "path" ? view.pathId : undefined}
           onNavigate={setView}
           onOpenCreateDeck={() => setCreateOpen(true)}
           onOpenAuth={() => setAuthOpen(true)}
@@ -92,6 +102,7 @@ export default function HomePage() {
         onNavigate={setView}
         onOpenAuth={() => setAuthOpen(true)}
         onOpenCreateDeck={() => setCreateOpen(true)}
+        onOpenDictionary={() => setDictOpen(true)}
       >
         {renderContent()}
       </AppShell>
@@ -102,6 +113,7 @@ export default function HomePage() {
         onClose={() => setCreateOpen(false)}
         onCreated={(deckId) => setView({ name: "deck", deckId })}
       />
+      <DictionaryModal open={dictOpen} onClose={() => setDictOpen(false)} />
     </>
   );
 }

@@ -19,7 +19,7 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   title: "Lexora — English Learning Studio",
   description:
-    "Học tiếng Anh thông minh với Flashcard SRS, Quiz, Nghe chép chính tả và Luyện phát âm đồng bộ qua đám mây.",
+    "Học tiếng Anh thông minh theo lộ trình với Flashcard SRS, Tra từ, Quiz, Nghe chép chính tả và Luyện phát âm.",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icon.svg",
@@ -27,15 +27,15 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "Lexora",
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F9FA" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0F14" },
+    { media: "(prefers-color-scheme: light)", color: "#F5F7FB" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B111E" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -43,11 +43,11 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// Default to sleek dark mode matching user preference; respects saved Light/Dark toggle
 const themeScript = `
   try {
     const saved = localStorage.getItem('lexora-theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (saved === 'dark' || (!saved && prefersDark)) {
+    if (saved !== 'light') {
       document.documentElement.classList.add('dark');
     }
   } catch (e) {}
@@ -62,7 +62,7 @@ export default function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${newsreader.variable}`}
+      className={`${plusJakarta.variable} ${newsreader.variable} dark`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

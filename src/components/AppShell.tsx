@@ -1,19 +1,23 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BarChart3,
   BookOpen,
+  BookMarked,
   Cloud,
-  CloudOff,
   Download,
   Flame,
+  FolderOpen,
+  GraduationCap,
   Home,
+  Languages,
   LogOut,
   Moon,
   Plus,
   Smartphone,
   Sun,
+  Trophy,
   User as UserIcon,
   X,
 } from "lucide-react";
@@ -30,6 +34,7 @@ interface AppShellProps {
   onNavigate: (view: AppView) => void;
   onOpenAuth: () => void;
   onOpenCreateDeck: () => void;
+  onOpenDictionary: () => void;
   children: React.ReactNode;
 }
 
@@ -38,9 +43,10 @@ export function AppShell({
   onNavigate,
   onOpenAuth,
   onOpenCreateDeck,
+  onOpenDictionary,
   children,
 }: AppShellProps) {
-  const { user, profile, syncStatus, theme, toggleTheme, signOut } = useApp();
+  const { user, profile, progressMap, theme, toggleTheme, signOut } = useApp();
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
@@ -54,6 +60,12 @@ export function AppShell({
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
+  const learnedCount = useMemo(
+    () =>
+      Object.values(progressMap).filter((p) => p.repetitions > 0).length,
+    [progressMap]
+  );
+
   const handleInstallClick = async () => {
     if (deferredPrompt) {
       await deferredPrompt.prompt();
@@ -65,53 +77,42 @@ export function AppShell({
   };
 
   const navItems = [
-    { id: "home", label: "Tổng quan", icon: Home, target: { name: "home" } as AppView },
-    { id: "decks", label: "Bộ thẻ", icon: BookOpen, target: { name: "decks" } as AppView },
+    { id: "home", label: "Trang chủ", icon: Home, target: { name: "home" } as AppView },
+    { id: "courses", label: "Khoá học", icon: GraduationCap, target: { name: "courses" } as AppView },
+    { id: "created", label: "Đã tạo", icon: FolderOpen, target: { name: "created" } as AppView },
     { id: "progress", label: "Tiến độ", icon: BarChart3, target: { name: "progress" } as AppView },
+    { id: "leaderboard", label: "Xếp hạng", icon: Trophy, target: { name: "leaderboard" } as AppView },
   ];
 
   const isNavActive = (id: string) => {
-    if (id === "decks" && (view.name === "decks" || view.name === "deck" || view.name === "study")) {
+    if (id === "courses" && (view.name === "courses" || view.name === "path" || view.name === "decks" || view.name === "deck" || view.name === "study")) {
       return true;
     }
     return view.name === id;
   };
 
+  const initialLetter = (profile.display_name || "L").charAt(0).toUpperCase();
+
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-canvas text-ink">
-      {/* Desktop Left Navigation Rail */}
-      <aside className="hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 border-r border-border bg-surface px-4 py-6 justify-between z-20">
-        <div className="space-y-8">
-          {/* Brand */}
+      {/* Desktop Left Sidebar — OpenQuiz-inspired 3-zone structure */}
+      <aside className="hidden md:flex md:w-[236px] md:flex-col md:fixed md:inset-y-0 border-r border-border/80 bg-surface px-3.5 py-5 justify-between z-20">
+        {/* Top Zone: Brand + Primary Navigation */}
+        <div className="space-y-6">
           <button
             onClick={() => onNavigate({ name: "home" })}
-            className="flex items-center gap-3 px-2 text-left group"
+            className="flex items-center gap-2.5 px-2 text-left"
           >
             <img
               src="/icon.svg"
               alt="Lexora"
-              className="w-8 h-8 rounded-lg shrink-0"
+              className="w-7 h-7 rounded-lg shrink-0"
             />
-            <div>
-              <div className="text-base font-semibold tracking-tight leading-none">
-                Lexora
-              </div>
-              <div className="text-xs text-ink-muted mt-1">
-                English Studio
-              </div>
-            </div>
+            <span className="text-base font-semibold tracking-tight">
+              Lexora
+            </span>
           </button>
 
-          {/* Primary Action */}
-          <button
-            onClick={onOpenCreateDeck}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent text-accent-ink px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
-          >
-            <Plus className="w-4 h-4" />
-            Tạo bộ từ mới
-          </button>
-
-          {/* Nav Links */}
           <nav className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -122,100 +123,155 @@ export function AppShell({
                   onClick={() => onNavigate(item.target)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                     active
-                      ? "bg-accent-soft text-accent"
-                      : "text-ink-muted hover:text-ink hover:bg-surface-subtle"
+                      ? "bg-surface-subtle text-ink"
+                      : "text-ink-muted hover:text-ink hover:bg-surface-subtle/60"
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
-                  {item.label}
+                  <Icon
+                    className={`w-[18px] h-[18px] ${
+                      active ? "text-accent" : "text-ink-muted"
+                    }`}
+                  />
+                  <span>{item.label}</span>
                 </button>
               );
             })}
           </nav>
         </div>
 
-        {/* Footer utilities */}
-        <div className="space-y-3 pt-4 border-t border-border">
-          <button
-            onClick={handleInstallClick}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors"
-          >
-            <Smartphone className="w-4 h-4" />
-            Cài đặt lên điện thoại
-          </button>
+        {/* Bottom Zone: Quick Actions + Utilities + User Footer */}
+        <div className="space-y-4">
+          {/* Quick Action Pills */}
+          <div className="space-y-2 pt-3 border-t border-border/70">
+            <button
+              onClick={onOpenDictionary}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-ink text-canvas text-sm font-medium transition-opacity hover:opacity-90"
+            >
+              <Languages className="w-4 h-4" />
+              <span>Tra từ</span>
+            </button>
+            <button
+              onClick={onOpenCreateDeck}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-border text-sm font-medium text-ink-muted hover:text-ink hover:border-ink-muted/60 transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tạo Bộ thẻ</span>
+            </button>
+            <button
+              onClick={() => onNavigate({ name: "courses" })}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-border text-sm font-medium text-ink-muted hover:text-ink hover:border-ink-muted/60 transition-colors"
+            >
+              <BookMarked className="w-4 h-4" />
+              <span>Lộ trình học</span>
+            </button>
+          </div>
 
-          <div className="flex items-center justify-between px-2">
-            <div className="flex items-center gap-1.5 text-xs text-ink-muted">
-              {syncStatus === "cloud" ? (
-                <>
-                  <Cloud className="w-3.5 h-3.5 text-accent" />
-                  <span>Đã đồng bộ</span>
-                </>
-              ) : (
-                <>
-                  <CloudOff className="w-3.5 h-3.5" />
-                  <span>Lưu máy cục bộ</span>
-                </>
-              )}
-            </div>
+          {/* Utility links */}
+          <div className="space-y-1 pt-2 border-t border-border/70">
             <button
               onClick={toggleTheme}
-              aria-label="Đổi giao diện sáng tối"
-              className="p-2 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors"
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-subtle/60 transition-colors"
             >
               {theme === "dark" ? (
                 <Sun className="w-4 h-4" />
               ) : (
                 <Moon className="w-4 h-4" />
               )}
+              <span>{theme === "dark" ? "Giao diện sáng" : "Giao diện tối"}</span>
+            </button>
+            <button
+              onClick={handleInstallClick}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-subtle/60 transition-colors"
+            >
+              <Smartphone className="w-4 h-4" />
+              <span>Cài lên điện thoại</span>
             </button>
           </div>
 
-          {user ? (
-            <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-surface-subtle">
-              <div className="min-w-0">
-                <div className="text-xs font-medium truncate">
-                  {profile.display_name}
-                </div>
-                <div className="text-[11px] text-ink-muted truncate">
-                  {user.email}
-                </div>
+          {/* User Profile Footer */}
+          <div className="pt-2 border-t border-border/70">
+            {user ? (
+              <div className="flex items-center justify-between gap-2 px-1.5 py-1.5 rounded-xl hover:bg-surface-subtle/60 transition-colors">
+                <button
+                  onClick={() => onNavigate({ name: "progress" })}
+                  className="flex items-center gap-2.5 min-w-0 text-left flex-1"
+                >
+                  <div className="w-9 h-9 rounded-full bg-accent text-accent-ink font-semibold text-sm flex items-center justify-center shrink-0">
+                    {initialLetter}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold truncate">
+                      {profile.display_name}
+                    </div>
+                    <div className="flex items-center gap-2.5 text-[11px] text-ink-muted mt-0.5">
+                      <span className="inline-flex items-center gap-0.5 text-warm">
+                        <Flame className="w-3 h-3" />
+                        {profile.current_streak}
+                      </span>
+                      <span className="inline-flex items-center gap-0.5 text-accent">
+                        <BookOpen className="w-3 h-3" />
+                        {learnedCount}
+                      </span>
+                    </div>
+                  </div>
+                </button>
+                <button
+                  onClick={() => void signOut()}
+                  title="Đăng xuất"
+                  className="p-1.5 rounded-lg text-ink-muted hover:text-ink"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
               </div>
+            ) : (
               <button
-                onClick={() => void signOut()}
-                title="Đăng xuất"
-                className="p-1.5 rounded-lg text-ink-muted hover:text-ink"
+                onClick={onOpenAuth}
+                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl hover:bg-surface-subtle/60 transition-colors text-left"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <div className="w-9 h-9 rounded-full bg-accent-soft text-accent font-semibold text-sm flex items-center justify-center shrink-0">
+                  {initialLetter}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold truncate">
+                    {profile.display_name}
+                  </div>
+                  <div className="flex items-center gap-2.5 text-[11px] text-ink-muted mt-0.5">
+                    <span className="inline-flex items-center gap-0.5 text-warm">
+                      <Flame className="w-3 h-3" />
+                      {profile.current_streak}
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 text-accent">
+                      <BookOpen className="w-3 h-3" />
+                      {learnedCount}
+                    </span>
+                    <span className="text-[10px] underline ml-auto">Đăng nhập</span>
+                  </div>
+                </div>
               </button>
-            </div>
-          ) : (
-            <button
-              onClick={onOpenAuth}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-border text-xs font-medium hover:bg-surface-subtle transition-colors"
-            >
-              <UserIcon className="w-3.5 h-3.5" />
-              Đăng nhập đồng bộ
-            </button>
-          )}
+            )}
+          </div>
         </div>
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="md:hidden sticky top-0 z-20 flex items-center justify-between px-4 h-14 bg-surface/90 backdrop-blur-md border-b border-border">
+      <header className="md:hidden sticky top-0 z-20 flex items-center justify-between px-4 h-14 bg-surface/95 backdrop-blur-md border-b border-border">
         <button
           onClick={() => onNavigate({ name: "home" })}
-          className="flex items-center gap-2.5"
+          className="flex items-center gap-2"
         >
           <img src="/icon.svg" alt="Lexora" className="w-7 h-7 rounded-lg" />
           <span className="font-semibold tracking-tight text-sm">Lexora</span>
         </button>
 
-        <div className="flex items-center gap-1.5">
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-warm-soft text-warm text-xs font-medium">
-            <Flame className="w-3.5 h-3.5" />
-            <span>{profile.current_streak}</span>
-          </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={onOpenDictionary}
+            aria-label="Tra từ"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-subtle text-xs font-medium mr-1"
+          >
+            <Languages className="w-3.5 h-3.5 text-accent" />
+            <span>Tra từ</span>
+          </button>
           <button
             onClick={handleInstallClick}
             aria-label="Cài ứng dụng"
@@ -249,23 +305,28 @@ export function AppShell({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 md:pl-60 pb-24 md:pb-12">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-9">
+      <main className="flex-1 md:pl-[236px] pb-24 md:pb-12">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-7">
           {children}
         </div>
       </main>
 
       {/* Mobile Bottom Tab Bar */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-surface/95 backdrop-blur-md border-t border-border pb-safe">
-        <div className="grid grid-cols-4 h-14 max-w-md mx-auto">
-          {navItems.map((item) => {
+        <div className="grid grid-cols-5 h-14 max-w-md mx-auto">
+          {[
+            { id: "home", label: "Trang chủ", icon: Home, target: { name: "home" } as AppView },
+            { id: "courses", label: "Khoá học", icon: GraduationCap, target: { name: "courses" } as AppView },
+            { id: "created", label: "Đã tạo", icon: FolderOpen, target: { name: "created" } as AppView },
+            { id: "progress", label: "Tiến độ", icon: BarChart3, target: { name: "progress" } as AppView },
+          ].map((item) => {
             const Icon = item.icon;
             const active = isNavActive(item.id);
             return (
               <button
                 key={item.id}
                 onClick={() => onNavigate(item.target)}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
                   active ? "text-accent" : "text-ink-muted"
                 }`}
               >
@@ -276,17 +337,17 @@ export function AppShell({
           })}
           <button
             onClick={onOpenCreateDeck}
-            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-ink-muted hover:text-accent"
+            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-ink-muted hover:text-accent"
           >
             <Plus className="w-5 h-5" />
-            <span>Tạo mới</span>
+            <span>Tạo thẻ</span>
           </button>
         </div>
       </nav>
 
       {/* PWA Install Guide Modal */}
       {showInstallGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-surface border border-border p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold">
