@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #f8f9fa;
+  --surface: #ffffff;
+  --surface-subtle: #f1f4f6;
+  --ink: #111827;
+  --ink-muted: #526071;
+  --border: #e5e7eb;
+  --accent: #0f766e;
+  --accent-soft: #e6f4f2;
+  --accent-ink: #ffffff;
+  --warm: #d97706;
+  --warm-soft: #fef3c7;
+}
+
+.dark {
+  --canvas: #0b0f14;
+  --surface: #131a22;
+  --surface-subtle: #1a232e;
+  --ink: #f1f5f9;
+  --ink-muted: #94a3b8;
+  --border: #22303e;
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-ink: #071917;
+  --warm: #f59e0b;
+  --warm-soft: rgba(245, 158, 11, 0.15);
+}
+
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+}
+
+/* 3D Flashcard perspective utilities */
+.perspective-1000 {
+  perspective: 1100px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Safe area for mobile standalone PWA */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
